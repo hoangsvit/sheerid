@@ -35,7 +35,7 @@ Vite generates index.html, app.js and style.css into frontend/dist. The backend 
 
 ## UI design system
 
-Official Gelatin UI Free components are checked into source, including Button, Input, Label, Card, Badge, Alert, Accordion, Scroll Area, Separator and Empty. They use Base UI, Tailwind Variants and Tailwind CSS 4. The theme follows the system color preference. No Pro registry or Pro key is configured.
+Official Gelatin UI Free components are checked into source, including Button, Input, Label, Card, Badge, Alert, Accordion, Scroll Area, Separator and Empty. They use Base UI, Tailwind Variants and Tailwind CSS 4. The theme follows the system color preference by default, with a local manual override. No Pro registry or Pro key is configured.
 
 See the [official install guide](https://gelatinui.com/docs/install) and [Development](DEVELOPMENT.md) before changing registry components. Review generated files, dependencies and licensing before committing.
 

@@ -14,7 +14,7 @@ The local interface separates the task queue, activity history and provider veri
 | Request history | Previous task results and status check attempts |
 | Provider response | Confirmed or explicitly unconfirmed state |
 
-The UI follows system light/dark settings and supports keyboard navigation.
+The UI follows system light/dark settings by default. The header appearance button cycles System, Light and Dark; only this non-sensitive choice is saved locally. Proxy values are masked by default and can be temporarily revealed. Clearing the form hides and clears the value. Task completion uses a neutral badge unless the provider explicitly confirms success; pending/manual outcomes use a warning badge. The UI supports keyboard navigation and adapts to narrow screens.
 
 ## Web configuration and behavior
 

@@ -411,3 +411,47 @@ test('Web UI queues multiple IDs, reconnects and stops only the selected task', 
   await expectIdle();
   assert.deepEqual(errors, []);
 });
+
+test('Local UI theme, masked proxy and responsive layout work without verification submissions', {
+  skip: browserAvailable ? false : 'No installed browser for local UI fixture', timeout: 30000,
+}, async t => {
+  const { configFile } = await webConfig(t);
+  const app = createWebServer({ port: 0, configFile, workflow: async () => { assert.fail('No verification submission expected'); } });
+  const origin = await app.start();
+  t.after(() => app.close());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 }, colorScheme: 'dark' });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin);
+  await page.waitForFunction(() => document.querySelector('#connection')?.textContent === 'Service connected');
+  assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), true);
+  await page.locator('#theme-toggle').click();
+  assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), false);
+  await page.locator('#theme-toggle').click();
+  assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), true);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#theme-toggle') !== null);
+  await page.emulateMedia({colorScheme:'light'});
+  assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), true);
+  await page.locator('#theme-toggle').click();
+  assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), false);
+  const proxy = page.locator('[name=proxy]');
+  assert.equal(await proxy.getAttribute('type'), 'password');
+  await proxy.fill('fixture-value');
+  await page.locator('#proxy-visibility').click();
+  assert.equal(await proxy.getAttribute('type'), 'text');
+  assert.equal(await proxy.inputValue(), 'fixture-value');
+  await page.locator('[type=reset]').click();
+  assert.equal(await proxy.getAttribute('type'), 'password');
+  assert.equal(await proxy.inputValue(), '');
+  for (const width of [320,390,768,1360]) {
+    await page.setViewportSize({width,height:900});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'overflow at '+width);
+  }
+  assert.equal(await page.locator('#cancel').isVisible(), false);
+  assert.equal(app.jobs.jobs.size, 0);
+  assert.deepEqual(errors, []);
+});

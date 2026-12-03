@@ -55,6 +55,20 @@ function activity(record) {
 }
 
 
+
+// A completed local task is not necessarily a confirmed provider success.
+export function jobBadgeVariant(job) {
+  if (!job) return 'secondary';
+  if (job.state === 'failed') return 'destructive';
+  if (job.state === 'cancelled' || job.state === 'cancelling') return 'warning';
+  if (job.state === 'queued' || job.state === 'running') return 'info';
+  const result = job.result;
+  if (result?.status === 'failed' || result?.status === 'rejected' || (result?.stateConfirmed && (result.currentStep === 'error' || result.errorIds?.length))) return 'destructive';
+  if (result?.status === 'verified' && result.stateConfirmed === true) return 'success';
+  if (['pending', 'manual', 'submission_unknown', 'document_required', 'sso_required', 'email_required', 'human_verification_required'].includes(result?.status)) return 'warning';
+  return 'secondary';
+}
+
 const blankFields = () => ({ url: '', firstName: '', lastName: '', birthDate: '', proxy: '' });
 export function providerText(job) {
   if (!job) return { description: '', codes: '' };

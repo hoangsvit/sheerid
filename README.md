@@ -11,7 +11,7 @@ A local Node.js workbench for **authorized educational verification workflow tes
 
 ## Features
 
-- Responsive React interface with system light and dark appearance.
+- Responsive React interface with system, light and dark appearance preferences.
 - Local task queue, saved history and clear progress states.
 - Read-only status checks and separately identified provider results.
 - Manual handling of any provider-required human verification.
