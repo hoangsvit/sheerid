@@ -20,7 +20,8 @@ export function resultLabel(record) {
       || ['VERIFICATION_UNAVAILABLE', 'HTTP_CLIENT_ERROR', 'SERVER_VALIDATION_ERROR'].includes(record.code)
       ? 'Verification failed' : 'Task execution failed';
   }
-  return ({ verified: 'Verification successful', rejected: 'Verification failed', filled: 'Information entered', manual: 'Waiting for manual input',
+  if (record.status === 'verified') return record.stateConfirmed === true ? 'Verification successful' : 'Verification outcome unconfirmed';
+  return ({ rejected: 'Verification failed', filled: 'Information entered', manual: 'Waiting for manual input',
     pending: 'Awaiting review', submission_unknown: 'Awaiting submission confirmation' })[record.status] ?? 'Task completed';
 }
 

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { AutomationError, requireValue } from '../core/errors.js';
 import { WebJobs } from './jobs.js';
-import { applySecurityHeaders, json, sendError } from './http-response.js';
+import { applySecurityHeaders, json, sendError, sendStaticAsset } from './http-response.js';
 import { isMainModule } from '../../scripts/process.js';
 
 const assets = new Map([
@@ -57,8 +57,7 @@ export function createWebServer({ port = 8787, host = '127.0.0.1', publicOrigin,
     const url = new URL(request.url, origin);
     if (request.method === 'GET' && assets.has(url.pathname)) {
       const [filename, type] = assets.get(url.pathname);
-      response.writeHead(200, { 'Content-Type': type });
-      response.end(await readFile(new URL(`../../frontend/dist/${filename}`, import.meta.url)));
+      await sendStaticAsset(response, type, () => readFile(new URL(`../../frontend/dist/${filename}`, import.meta.url)));
       return;
     }
     authorize(request, request.method !== 'GET');

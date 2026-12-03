@@ -31,6 +31,9 @@ test('Public HTTPS origin connects without login, keeps origin/token checks and 
   for (const path of ['/', '/app.js', '/style.css']) {
     const asset = await call(path);
     assert.equal(asset.status, 200);
+    assert.equal(asset.headers['x-frame-options'], 'DENY');
+    assert.match(asset.headers['permissions-policy'], /microphone=\(\)/);
+    assert.match(asset.headers['content-security-policy'], /object-src 'none'/);
     assert.equal(asset.headers['www-authenticate'], undefined);
     assert.ok(!asset.text.includes('Access password'));
     assert.ok(!asset.text.includes('local-dev-only'));
@@ -56,6 +59,8 @@ test('Public HTTPS origin connects without login, keeps origin/token checks and 
   assert.equal(forbidden.headers['cache-control'], 'no-store');
   assert.equal(forbidden.headers['x-content-type-options'], 'nosniff');
   assert.equal(forbidden.headers['referrer-policy'], 'no-referrer');
+  assert.equal(forbidden.headers['x-frame-options'], 'DENY');
+  assert.match(forbidden.headers['permissions-policy'], /geolocation=\(\)/);
   assert.match(forbidden.headers['content-security-policy'], /frame-ancestors 'none'/);
   assert.equal((await call('/api/jobs', { ...headers, 'Sec-Fetch-Site': 'cross-site' }, body)).status, 403);
   assert.equal((await call('/config/sheerid.local.json')).status, 404);

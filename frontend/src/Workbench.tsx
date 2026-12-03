@@ -31,6 +31,17 @@ export default function Workbench() {
   const [showProxy,setShowProxy] = useState(false);
   const ThemeIcon = themeIcons[theme];
   useEffect(() => { setShowProxy(false); }, [busy]);
+  // Mask sensitive values when the user leaves the tab or window.
+  useEffect(() => {
+    const hide = () => setShowProxy(false);
+    const onVisibility = () => { if (document.hidden) hide(); };
+    window.addEventListener('blur', hide);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', hide);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
   const checking = job?.operation === 'status' && !job.finishedAt;
   const provider = providerText(job);
   const summary = job ? [job.result ? resultLabel(job.result) : job.operation === 'status' ? 'Reading current status' : '',
