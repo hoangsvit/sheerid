@@ -163,7 +163,7 @@ test('Saved job UI checks a failed verification without resubmitting and restore
   assert.equal(calls.length, 2);
   assert.equal(calls[1].submit, false);
   assert.equal(calls[1].statusOnly, true);
-  await page.locator('#attempt-history summary').click();
+  await page.locator('#attempt-history-trigger').click();
   assert.equal(await page.locator('#attempts li').count(), 2);
   assert.match(await page.locator('#attempts').innerText(), /Verification task.*Network request failed/);
   assert.match(await page.locator('#attempts').innerText(), /Status check.*Awaiting review/);
