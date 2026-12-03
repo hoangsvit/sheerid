@@ -7,3 +7,5 @@ export const states: Record<JobState,string>;
 export function resultLabel(record:Result):string;
 export function providerText(job?:Job):{description:string;codes:string};
 export function createWorkbenchController():{subscribe(listener:()=>void):()=>void;getSnapshot():Snapshot;connect():Promise<boolean>;submit():Promise<void>;taskAction(action:'cancel'|'resume'|'delete'|'check-status'):Promise<void>;fillSaved():Promise<void>;setField(name:keyof Fields,value:string):void;resetForm():void;select(job:Job):void};
+
+export function jobBadgeVariant(job?:Job):'secondary'|'success'|'warning'|'destructive'|'info';
