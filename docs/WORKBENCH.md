@@ -18,6 +18,7 @@ The UI follows system light/dark settings by default. The header appearance butt
 
 ## Web configuration and behavior
 
+- Open **Waiting links**, paste one URL per line and select **Load first link**. Review the details for each person and choose **Add to queue**. The next link opens as soon as the server accepts the current task. A submission error leaves the current link and remaining list available for correction. Exact duplicate lines are collapsed. Waiting links are held in this tab and cleared on reload or **Clear form**.
 - `web.concurrency` controls the number of active tasks and defaults to 1.
 - A task uses its `verificationId` as a unique key across restarts. Submitting the same ID selects the saved task. A finished task may be explicitly deleted and submitted again as a new task.
 - Review waits and manually operated browsers may continue occupying a task slot.
