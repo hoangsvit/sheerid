@@ -1,24 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { chromium, firefox } from 'playwright-core';
-import { listInstalled } from 'camoufox';
+import { resolve } from 'node:path';
+import { browserAvailable, launchBrowser } from './fixtures/browser.js';
 import { createWebServer } from '../src/web/server.js';
 import { createLogger } from '../src/core/logger.js';
 import { webConfig } from './fixtures/web-config.js';
 import { AutomationError } from '../src/core/errors.js';
 import { runWorkflow } from '../src/core/workflow.js';
-
-const installed = listInstalled().find(item => item.isActive);
-const binary = process.platform === 'win32' ? 'camoufox.exe' : process.platform === 'darwin' ? '../MacOS/camoufox' : 'camoufox-bin';
-const executablePath = installed && join(installed.path, binary);
-const useChromium = process.env.WORKBENCH_TEST_BROWSER === 'chromium';
-const browserAvailable = useChromium || (executablePath && existsSync(executablePath));
-const launchBrowser = () => useChromium
-  ? chromium.launch({ channel: 'chrome', executablePath: process.env.WORKBENCH_TEST_CHROME_PATH, headless: true })
-  : firefox.launch({ executablePath, headless: true });
 
 test('Fill saved data uses configured Vietnamese names and birth date without submitting or generating a random identity', {
   skip: browserAvailable ? false : 'No installed browser for local UI fixture', timeout: 30000,

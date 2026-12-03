@@ -24,7 +24,9 @@ Run these commands from the repository root. The pretest script builds the front
 
 Never use live verification services, real identities or real evidence to validate a contribution.
 
-To run the existing local UI fixtures with Google Chrome installed:
+CI runs the UI and school-search fixtures with Chrome on Node 22 and Camoufox on Node 24. To reproduce the Camoufox run locally, run `npm run browser:install`, set `WORKBENCH_TEST_BROWSER=camoufox` and run `npm test`. Explicit browser selection fails the suite if that browser is unavailable.
+
+To run those fixtures with Google Chrome installed:
 
 Linux/macOS:
 ```bash

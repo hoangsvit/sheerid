@@ -1,20 +1,12 @@
 import assert from 'node:assert/strict';
 import { test, before, after } from 'node:test';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { firefox } from 'playwright-core';
-import { listInstalled } from 'camoufox';
+import { browserAvailable, launchBrowser } from './fixtures/browser.js';
 import { selectChoice } from '../src/browser/form.js';
 
 // Local fixture pages only. Never download a browser or contact a verification site.
-const installed = listInstalled().find(item => item.isActive);
-const binary = process.platform === 'win32' ? 'camoufox.exe'
-  : process.platform === 'darwin' ? '../MacOS/camoufox' : 'camoufox-bin';
-const executablePath = installed && join(installed.path, binary);
-const available = Boolean(executablePath && existsSync(executablePath));
-const browserTest = { skip: available ? false : 'No installed Camoufox browser for local fixtures', timeout: 20000 };
+const browserTest = { skip: browserAvailable ? false : 'No installed browser for local fixtures', timeout: 20000 };
 let browser;
-before(async () => { if (available) browser = await firefox.launch({ executablePath, headless: true }); });
+before(async () => { if (browserAvailable) browser = await launchBrowser(); });
 after(async () => { await browser?.close(); });
 
 async function fixture(mode, operation) {
