@@ -30,8 +30,8 @@ export default function Workbench() {
                 <div className="form-body">
                   <label>Verification URL<Input name="url" type="url" required placeholder="https://…" aria-describedby="url-help" /><span className="field-hint" id="url-help">Use the full link containing your verification ID.</span></label>
                   <div className="grid">
-                    <label>First name<Input name="firstName" required maxLength="150" autoComplete="off" /></label>
-                    <label>Last name<Input name="lastName" required maxLength="150" autoComplete="off" /></label>
+                    <label>First name<Input name="firstName" required maxLength={150} autoComplete="off" /></label>
+                    <label>Last name<Input name="lastName" required maxLength={150} autoComplete="off" /></label>
                   </div>
                   <label>Date of birth<Input name="birthDate" type="date" required min="1900-01-01" /></label>
                   <label>Proxy<Input name="proxy" placeholder="Optional" aria-describedby="proxy-help" /><span className="field-hint" id="proxy-help">Leave blank for a direct connection; supports host:port:username:password.</span></label>
