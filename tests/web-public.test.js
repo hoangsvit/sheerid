@@ -51,7 +51,12 @@ test('Public HTTPS origin connects without login, keeps origin/token checks and 
   assert.equal((await call('/api/jobs', { ...headers, Host: `localhost:${app.server.address().port}`, Origin: 'https://evil.example' }, body)).status, 403);
   assert.equal((await call('/api/jobs', { ...headers, Origin: 'https://evil.example' }, body)).status, 403);
   assert.equal((await call('/api/jobs', { ...headers, 'X-Local-Token': 'wrong' }, body)).status, 403);
-  assert.equal((await call('/api/jobs', { ...headers, Host: 'evil.example' })).status, 403);
+  const forbidden = await call('/api/jobs', { ...headers, Host: 'evil.example' });
+  assert.equal(forbidden.status, 403);
+  assert.equal(forbidden.headers['cache-control'], 'no-store');
+  assert.equal(forbidden.headers['x-content-type-options'], 'nosniff');
+  assert.equal(forbidden.headers['referrer-policy'], 'no-referrer');
+  assert.match(forbidden.headers['content-security-policy'], /frame-ancestors 'none'/);
   assert.equal((await call('/api/jobs', { ...headers, 'Sec-Fetch-Site': 'cross-site' }, body)).status, 403);
   assert.equal((await call('/config/sheerid.local.json')).status, 404);
 });

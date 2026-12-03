@@ -13,3 +13,5 @@ Please report vulnerabilities privately to the repository maintainers when possi
 - Follow provider terms, privacy requirements and authorized-testing boundaries.
 
 The local web API connects without a password prompt and implements origin validation and an automatic write-request token. Remote access controls belong to the reverse proxy or network.
+
+The automatic token is a cross-site request protection mechanism, not user authentication. Anyone with network access to the workbench can retrieve it. HTTPS alone does not restrict access. Authenticate every route at the reverse proxy (including GET requests and static assets), restrict the upstream listener, and never expose the upstream port directly to the Internet.
