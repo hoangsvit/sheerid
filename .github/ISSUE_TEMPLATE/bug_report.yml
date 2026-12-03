@@ -1,26 +1,54 @@
 name: Bug report
-description: Report a reproducible issue with the application or deployment. Remove sensitive data first.
+description: Report a reproducible application problem using a sanitized local example.
+title: "[Bug]: "
 body:
   - type: markdown
     attributes:
-      value: Do not upload full configuration files, live verification URLs, student names, dates of birth, evidence, passwords, cookies or proxy credentials. Report security concerns privately according to SECURITY.md.
+      value: |
+        Do not include real verification URLs, student records, documents, full configurations, tokens, cookies or credentials. Use a local fixture. Report security concerns privately under SECURITY.md.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Web UI
+        - Local API / queue
+        - Storage / history
+        - Build / installation
+        - Local deployment
+        - Other
+    validations:
+      required: true
   - type: textarea
+    id: environment
     attributes:
       label: Environment
-      description: OS, Node.js version, commit SHA, and local or remote deployment details.
+      description: OS, Node.js version, commit SHA and local deployment details.
     validations:
       required: true
   - type: textarea
+    id: reproduction
     attributes:
       label: Steps to reproduce
-      description: Use a local fixture or a sanitized example.
+      description: Use a mocked or sanitized local example.
     validations:
       required: true
   - type: textarea
+    id: expected_actual
     attributes:
       label: Expected and actual behavior
     validations:
       required: true
   - type: textarea
+    id: logs
     attributes:
       label: Redacted error output
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy and scope
+      options:
+        - label: I searched existing issues and removed sensitive data.
+          required: true
+        - label: This report concerns authorized use and does not request bypassing verification controls.
+          required: true

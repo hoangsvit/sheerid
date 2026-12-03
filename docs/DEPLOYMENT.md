@@ -47,3 +47,13 @@ Only bind `0.0.0.0` with a valid configured HTTPS public origin and securely res
 Job history is saved in `<artifactsDir>/web-jobs.json` and restored after restart. Interrupted tasks remain idle until explicitly checked. Protect the local config, upload files, logs and any proxy secrets.
 
 Rebuild the frontend (`npm run build:web`) before restarting the systemd service after a source update. The production web server serves only the three compiled same-origin assets in `frontend/dist/`.
+
+## Preflight checklist
+
+- Build and test the exact revision before replacing the service.
+- Keep the listener private and restrict access to the complete reverse-proxy route. The sample Nginx configuration demonstrates TLS forwarding only; it does not configure authentication and is not safe to expose publicly as-is.
+- Run the service under a dedicated restricted operating-system account, protect its configuration and storage, and verify the required local browser environment if applicable.
+- Preserve an encrypted or access-restricted backup of job history before upgrades. Never publish runtime artifacts.
+- Verify the local service starts and the frontend assets load without submitting real verification tasks.
+
+See [Getting started](GETTING_STARTED.md), [Development](DEVELOPMENT.md) and [Security](../SECURITY.md).
