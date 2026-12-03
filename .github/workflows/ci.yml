@@ -21,7 +21,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        include:
+          - node: 22
+            browser: chromium
+          - node: 24
+            browser: camoufox
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -38,8 +42,12 @@ jobs:
       - name: Install frontend dependencies
         run: npm run frontend:install
       - name: Check Chrome availability
+        if: matrix.browser == 'chromium'
         run: google-chrome --version
+      - name: Install Camoufox for local browser fixtures
+        if: matrix.browser == 'camoufox'
+        run: npm run browser:install
       - name: Build and test
         run: npm test
         env:
-          WORKBENCH_TEST_BROWSER: chromium
+          WORKBENCH_TEST_BROWSER: ${{ matrix.browser }}

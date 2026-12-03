@@ -59,7 +59,8 @@ Open http://127.0.0.1:8787. The application builds its UI automatically. Keep it
 | UI | React 19, TypeScript, official [Gelatin UI Free](https://gelatinui.com/components?tier=free) |
 | UI foundations | Base UI, Tailwind CSS 4, Tailwind Variants, Lucide |
 | Build | Vite, npm lockfiles |
-| Backend | Node.js ESM, native HTTP server |
+| Backend | NestJS 11, TypeScript, Node.js ESM |
+| Storage | SQLite for waiting links and task history |
 | Tests | Node.js test runner, Playwright, mocked fixtures |
 | CI | GitHub Actions (Node.js 22 / 24) |
 
