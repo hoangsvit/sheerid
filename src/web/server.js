@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { AutomationError, requireValue } from '../core/errors.js';
 import { WebJobs } from './jobs.js';
+import { applySecurityHeaders, json, sendError } from './http-response.js';
 import { isMainModule } from '../../scripts/process.js';
 
 const assets = new Map([
@@ -27,16 +28,8 @@ export function createWebServer({ port = 8787, host = '127.0.0.1', publicOrigin,
   const jobs = new WebJobs({ configFile, workflow });
   let origin;
   const server = createServer((request, response) => {
-    handle(request, response).catch(error => {
-      if (response.headersSent) { response.destroy(); return; }
-      const status = error.code === 'JOB_NOT_FOUND' ? 404
-        : ['SERVER_STOPPING', 'JOB_ACTIVE'].includes(error.code) ? 409
-          : error.code === 'STATUS_COOLDOWN' ? 429 : error.code === 'STORAGE_ERROR' ? 503
-          : error.code === 'FORBIDDEN' ? 403 : error.code === 'BODY_TOO_LARGE' ? 413
-            : error instanceof AutomationError ? 400 : 500;
-      json(response, status, { error: { code: error instanceof AutomationError ? error.code : 'WEB_ERROR',
-        message: error instanceof AutomationError ? error.message : 'Request processing failed. Please retry.' } });
-    });
+    applySecurityHeaders(response);
+    handle(request, response).catch(error => sendError(response, error));
   });
   server.requestTimeout = 120000;
 
@@ -61,10 +54,6 @@ export function createWebServer({ port = 8787, host = '127.0.0.1', publicOrigin,
 
   async function handle(request, response) {
     authorize(request);
-    response.setHeader('Cache-Control', 'no-store');
-    response.setHeader('X-Content-Type-Options', 'nosniff');
-    response.setHeader('Referrer-Policy', 'no-referrer');
-    response.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     const url = new URL(request.url, origin);
     if (request.method === 'GET' && assets.has(url.pathname)) {
       const [filename, type] = assets.get(url.pathname);
@@ -162,11 +151,6 @@ async function readBody(request, limit) {
     chunks.push(chunk);
   }
   return Buffer.concat(chunks, size);
-}
-
-function json(response, status, value) {
-  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-  response.end(JSON.stringify(value));
 }
 
 if (isMainModule(import.meta.url)) {
