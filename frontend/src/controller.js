@@ -194,15 +194,16 @@ export function createWorkbenchController() {
     return connecting;
   }
   async function submit() {
-    if (busy) return;
+    if (busy) return false;
     errorMessage = '';
     const input = Object.fromEntries(Object.entries(fields).map(([name,value]) => [name,value.trim()]));
     busy = true; publish();
     try {
-      if (!connected && !await connect()) return;
+      if (!connected && !await connect()) return false;
       const { job } = await api('/api/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
       selectJob(job);
-    } catch (reason) { error(reason.message); }
+      return true;
+    } catch (reason) { error(reason.message); return false; }
     finally { busy = false; publish(); requestPoll(); }
   }
   async function taskAction(action) {

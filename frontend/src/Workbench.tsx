@@ -29,6 +29,18 @@ export default function Workbench() {
   const disabled = busy || fillingSaved;
   const [theme,setTheme] = useState<ThemeChoice>(readTheme);
   const [showProxy,setShowProxy] = useState(false);
+  const [waitingLinks, setWaitingLinks] = useState('');
+  const links = [...new Set(waitingLinks.split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
+  function loadNext(remaining: string[]) {
+    controller.resetForm();
+    controller.setField('url', remaining[0] ?? '');
+    setWaitingLinks(remaining.slice(1).join('\n'));
+  }
+  async function submitCurrent() {
+    if (await controller.submit() && links.length) {
+      loadNext(links.filter(link => link !== fields.url.trim()));
+    }
+  }
   const ThemeIcon = themeIcons[theme];
   useEffect(() => { setShowProxy(false); }, [busy]);
   // Mask sensitive values when the user leaves the tab or window.
@@ -78,7 +90,7 @@ export default function Workbench() {
           <AlertDescription>Provide truthful information and valid documents that you have permission to submit. Eligibility is determined by the verification provider.</AlertDescription>
         </Alert>
         <div className="grid items-start gap-5 lg:grid-cols-2">
-          <form id="task-form" aria-busy={disabled} autoComplete="off" aria-labelledby="task-heading" className="min-w-0" onSubmit={event=>{event.preventDefault();void controller.submit();}} onReset={event=>{event.preventDefault();controller.resetForm();setShowProxy(false);}}>
+          <form id="task-form" aria-busy={disabled} autoComplete="off" aria-labelledby="task-heading" className="min-w-0" onSubmit={event=>{event.preventDefault();void submitCurrent();}} onReset={event=>{event.preventDefault();controller.resetForm();setWaitingLinks('');setShowProxy(false);}}>
             <fieldset id="form-fields" className="min-w-0" disabled={disabled}>
               <Card>
                 <CardHeader>
@@ -92,6 +104,18 @@ export default function Workbench() {
                     <Input {...fieldProps('url')} name="url" type="url" required placeholder="https://…" aria-describedby="url-help" size="lg"/>
                     <p id="url-help" className="text-xs text-muted-foreground">Use the full link containing your verification ID.</p>
                   </div>
+                  <details className="rounded-lg border p-3">
+                    <summary className="cursor-pointer text-sm font-medium">Waiting links ({links.length})</summary>
+                    <div className="mt-3 grid gap-2">
+                      <Label htmlFor="waiting-links">Paste one verification URL per line</Label>
+                      <textarea id="waiting-links" rows={5} value={waitingLinks} spellCheck={false}
+                        className="w-full rounded-md border bg-background p-2 text-sm"
+                        onChange={event => setWaitingLinks(event.target.value)} />
+                      <p className="text-xs text-muted-foreground">Links wait in this tab. After you add a task, the next link opens with empty personal details.</p>
+                      {!fields.url && <Button type="button" variant="outline" disabled={!links.length}
+                        onClick={() => loadNext(links)}>Load first link</Button>}
+                    </div>
+                  </details>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-2 min-w-0"><Label htmlFor="field-firstName">First name</Label><Input {...fieldProps('firstName')} name="firstName" required maxLength={150} size="lg"/></div>
                     <div className="grid gap-2 min-w-0"><Label htmlFor="field-lastName">Last name</Label><Input {...fieldProps('lastName')} name="lastName" required maxLength={150} size="lg"/></div>
