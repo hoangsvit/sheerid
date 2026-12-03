@@ -14,7 +14,7 @@ The local interface separates the task queue, activity history and provider veri
 | Request history | Previous task results and status check attempts |
 | Provider response | Confirmed or explicitly unconfirmed state |
 
-The UI follows system light/dark settings by default. The header appearance button cycles System, Light and Dark; only this non-sensitive choice is saved locally. Proxy values are masked by default and can be temporarily revealed. Clearing the form hides and clears the value. Task completion uses a neutral badge unless the provider explicitly confirms success; pending/manual outcomes use a warning badge. The UI supports keyboard navigation and adapts to narrow screens.
+The UI follows system light/dark settings by default. The header appearance button cycles System, Light and Dark; only this non-sensitive choice is saved locally. Proxy values are masked by default and can be temporarily revealed. Clearing the form hides and clears the value. Switching away from the workbench window or hiding its tab automatically masks proxy details again. Task completion uses a neutral badge unless the provider explicitly confirms success; pending/manual outcomes use a warning badge. The UI supports keyboard navigation and adapts to narrow screens.
 
 ## Web configuration and behavior
 
@@ -34,6 +34,6 @@ Interrupted jobs restore idle, not as automatically resumed submissions. Status 
 
 ## Interpreting outcomes
 
-A completed task is not automatically a successful verification. Provider state is separate from execution state; an unavailable or unconfirmed response is not a positive eligibility decision. Respect rate limits and manual requirements, and stop if the provider rejects the request.
+A completed task is not automatically a successful verification. A reported verified result without explicit provider confirmation is labeled as unconfirmed, including in history. Provider state is separate from execution state; an unavailable or unconfirmed response is not a positive eligibility decision. Respect rate limits and manual requirements, and stop if the provider rejects the request.
 
 See [API](API.md) for the local HTTP contract and [Troubleshooting](TROUBLESHOOTING.md) for local errors.

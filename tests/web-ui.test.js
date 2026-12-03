@@ -444,6 +444,10 @@ test('Local UI theme, masked proxy and responsive layout work without verificati
   await page.locator('#proxy-visibility').click();
   assert.equal(await proxy.getAttribute('type'), 'text');
   assert.equal(await proxy.inputValue(), 'fixture-value');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await page.waitForFunction(() => document.querySelector('[name=proxy]').type === 'password');
+  assert.equal(await proxy.inputValue(), 'fixture-value');
+  await page.locator('#proxy-visibility').click();
   await page.locator('[type=reset]').click();
   assert.equal(await proxy.getAttribute('type'), 'password');
   assert.equal(await proxy.inputValue(), '');

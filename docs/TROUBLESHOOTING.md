@@ -6,7 +6,7 @@
 | --- | --- |
 | npm installation fails | Node.js >=22.15, npm version and both committed lockfiles; run npm ci and npm run frontend:install from root |
 | Frontend build fails | Run npm run build:web and inspect TypeScript or Vite diagnostics |
-| Page/assets not found | Confirm frontend/dist exists and rebuild using npm run build:web |
+| HTTP 503 / ASSET_UNAVAILABLE or page/assets not found | Confirm frontend/dist exists and rebuild using npm run build:web |
 | Port already in use | Stop the old local process or choose a different local port |
 | Service disconnected / session expired | Confirm the local server is running; refresh the page |
 | Invalid configuration | Review the sanitized example and validate local JSON without publishing it |
