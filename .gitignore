@@ -65,3 +65,5 @@ secrets*.json
 *.tmp
 *.swp
 *~
+/frontend/dist/
+/frontend/node_modules/

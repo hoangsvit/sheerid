@@ -10,7 +10,11 @@
     "web": "node src/web/server.js",
     "status": "node src/cli.js --status",
     "submit": "node src/cli.js --submit",
-    "browser:install": "node scripts/install-browser.js"
+    "browser:install": "node scripts/install-browser.js",
+    "frontend:install": "npm --prefix frontend install --no-audit --no-fund",
+    "build:web": "npm --prefix frontend run typecheck && npm --prefix frontend run build",
+    "preweb": "npm run build:web",
+    "pretest": "npm run build:web"
   },
   "keywords": [],
   "repository": {

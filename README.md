@@ -26,6 +26,7 @@ A Node.js local workbench for **authorized educational verification workflow tes
 git clone https://github.com/hoangsvit/sheerid.git
 cd sheerid
 npm ci
+npm run frontend:install
 npm run browser:install
 ```
 
@@ -93,6 +94,7 @@ The browser workflow and HTTP API are intended for controlled, authorized scenar
 ## Development and tests
 
 ```bash
+npm run frontend:install
 npm test
 ```
 
@@ -103,3 +105,7 @@ Most tests use local fixtures and mocked responses rather than submitting data t
 Licensed under the **ISC License**. See [LICENSE](LICENSE) for the required copyright and permission notice.
 
 See [DISCLAIMER.md](DISCLAIMER.md), [SECURITY.md](SECURITY.md), and [CONTRIBUTING.md](CONTRIBUTING.md). Third-party services, dependencies and verification providers have their own terms.
+
+### Frontend architecture
+
+The React frontend lives in `frontend/`. It uses Vite, TypeScript, Tailwind CSS, Radix Slot, CVA and Lucide. Its locally built assets are served by the existing Node HTTP server. `npm run build:web` type-checks and builds the UI. The existing DOM controller remains an isolated compatibility adapter, mounted once; it does not change provider behavior. Gelatin UI's official registry is not yet integrated; the current reusable primitives are local, shadcn-style components. See issue #4.
