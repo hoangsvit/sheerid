@@ -53,7 +53,7 @@ Press Ctrl+C to stop the local service. The application is not a public hosted s
 
 | Command | Purpose |
 | --- | --- |
-| `npm run build:web` | Type-check and build local UI assets |
+| `npm run build:web` | Compile the NestJS backend and build local UI assets |
 | `npm test` | Build UI and run automated tests |
 | `npm start -- --help` | Display CLI help without running a workflow |
 | `npm run browser:install` | Install the optional local browser adapter |

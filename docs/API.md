@@ -12,6 +12,9 @@ The web API is locally hosted and has no application password or login cookie. W
 | --- | --- | --- |
 | `GET` | `/api/session` | Retrieve the session token |
 | `GET` | `/api/form-defaults` | Retrieve only the configured first name, last name and birth date |
+| `GET` | `/api/waiting-links` | Read saved canonical links in FIFO order |
+| `POST` | `/api/waiting-links` | Append a JSON object with a `links` array, atomically deduplicated by verification ID (1 MiB request limit) |
+| `DELETE` | `/api/waiting-links/:verificationId` | Remove a waiting link |
 | `GET` | `/api/jobs` | List queue and task summaries |
 | `POST` | `/api/jobs` | Queue a task |
 | `GET` | `/api/jobs/:verificationId` | Read a task and its event history |

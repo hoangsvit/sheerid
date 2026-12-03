@@ -17,6 +17,8 @@ frontend/
   dist/                    Generated local assets (ignored)
 src/
   web/                     HTTP server, response policy, queue, history
+    nest/                  TypeScript controllers, JobsService, VerificationWorker and JobRepository
+    build/                 Compiled backend modules (ignored)
   core/                    Configuration, logging, workflow infrastructure
   apps/                    Provider adapters
   browser/                 Browser integration
@@ -41,4 +43,4 @@ See the [official install guide](https://gelatinui.com/docs/install) and [Develo
 
 ## Storage
 
-Job history is versioned local JSON. Its writer uses a lock and atomic replacement. Sensitive configuration and runtime artifacts remain outside Git. See [Web workbench](WORKBENCH.md) for history semantics and [Security](../SECURITY.md) for privacy.
+SQLite stores task records keyed by verification ID and a separate FIFO waiting list. A transaction saves each admission and removes its waiting entry together. One process owns the database and imports existing version-1 JSON history on first startup. Sensitive configuration and runtime artifacts remain outside Git. See [Web workbench](WORKBENCH.md) for history semantics and [Security](../SECURITY.md) for privacy.

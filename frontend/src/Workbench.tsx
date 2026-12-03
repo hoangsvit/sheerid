@@ -26,19 +26,37 @@ const formatTime = (value:string) => new Date(value).toLocaleString();
 export default function Workbench() {
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const { job, queue, logs, attempts, fields, connected, busy, fillingSaved, pending, cooldown } = state;
-  const disabled = busy || fillingSaved;
+  const [updatingList, setUpdatingList] = useState(false);
+  const disabled = busy || fillingSaved || updatingList;
   const [theme,setTheme] = useState<ThemeChoice>(readTheme);
   const [showProxy,setShowProxy] = useState(false);
   const [waitingLinks, setWaitingLinks] = useState('');
   const links = [...new Set(waitingLinks.split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
-  function loadNext(remaining: string[]) {
+  const [savedLinks, setSavedLinks] = useState<string[]>([]);
+  const [listError, setListError] = useState('');
+  function loadLink(url: string) {
     controller.resetForm();
-    controller.setField('url', remaining[0] ?? '');
-    setWaitingLinks(remaining.slice(1).join('\n'));
+    controller.setField('url', url);
+  }
+  async function updateList(action: 'read' | 'save' | 'remove', advance = false) {
+    setUpdatingList(true);
+    setListError('');
+    try {
+      const first = savedLinks[0] && new URL(savedLinks[0]);
+      const removeId = action === 'remove' && first
+        ? first.searchParams.get('verificationId') || first.pathname.split('/').filter(Boolean).at(-1) : undefined;
+      const list = await controller.waitingLinks(action === 'save' ? links : undefined, removeId);
+      setSavedLinks(list);
+      if (action === 'save') setWaitingLinks('');
+      if (advance) loadLink(list[0] ?? '');
+    } catch (reason) {
+      setListError(reason instanceof Error ? reason.message : 'Unable to access waiting links');
+    } finally { setUpdatingList(false); }
   }
   async function submitCurrent() {
-    if (await controller.submit() && links.length) {
-      loadNext(links.filter(link => link !== fields.url.trim()));
+    if (await controller.submit() && savedLinks.length) {
+      controller.resetForm();
+      await updateList('read', true);
     }
   }
   const ThemeIcon = themeIcons[theme];
@@ -104,16 +122,22 @@ export default function Workbench() {
                     <Input {...fieldProps('url')} name="url" type="url" required placeholder="https://…" aria-describedby="url-help" size="lg"/>
                     <p id="url-help" className="text-xs text-muted-foreground">Use the full link containing your verification ID.</p>
                   </div>
-                  <details className="rounded-lg border p-3">
-                    <summary className="cursor-pointer text-sm font-medium">Waiting links ({links.length})</summary>
+                  <details className="rounded-lg border p-3" onToggle={event => { if (event.currentTarget.open) void updateList('read'); }}>
+                    <summary className="cursor-pointer text-sm font-medium">Waiting links{savedLinks.length > 0 && ` (${savedLinks.length})`}</summary>
                     <div className="mt-3 grid gap-2">
                       <Label htmlFor="waiting-links">Paste one verification URL per line</Label>
                       <textarea id="waiting-links" rows={5} value={waitingLinks} spellCheck={false}
                         className="w-full rounded-md border bg-background p-2 text-sm"
                         onChange={event => setWaitingLinks(event.target.value)} />
-                      <p className="text-xs text-muted-foreground">Links wait in this tab. After you add a task, the next link opens with empty personal details.</p>
-                      {!fields.url && <Button type="button" variant="outline" disabled={!links.length}
-                        onClick={() => loadNext(links)}>Load first link</Button>}
+                      <p className="text-xs text-muted-foreground">Save the list before closing this tab. Each link requires individual review.</p>
+                      <Button type="button" variant="outline" disabled={disabled || !links.length}
+                        onClick={() => void updateList('save', !fields.url)}>Save waiting links</Button>
+                      {savedLinks.length > 0 && <div className="grid gap-2">
+                        <p className="break-all text-xs">Next of {savedLinks.length}: {savedLinks[0]}</p>
+                        {!fields.url && <Button type="button" variant="outline" onClick={() => loadLink(savedLinks[0])}>Load first link</Button>}
+                        <Button type="button" variant="outline" onClick={() => void updateList('remove', fields.url === savedLinks[0])}>Remove first link</Button>
+                      </div>}
+
                     </div>
                   </details>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -130,6 +154,7 @@ export default function Workbench() {
               </Card>
             </fieldset>
             <Alert id="form-error" variant="destructive" hidden={!state.error} className="mt-3 break-words"><AlertCircle aria-hidden="true"/><AlertDescription>{state.error}</AlertDescription></Alert>
+            {listError && <p role="alert" className="mt-3 text-sm text-destructive">{listError}</p>}
             <p className="mt-3 text-xs text-muted-foreground">Other settings come from the local configuration file. A blank proxy uses a direct connection.</p>
           </form>
           <section className="min-w-0" aria-labelledby="jobs-heading">

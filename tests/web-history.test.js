@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile, writeFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import { readFile, writeFile, unlink, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { WebJobs } from '../src/web/jobs.js';
 import { createWebServer } from '../src/web/server.js';
@@ -22,7 +23,7 @@ async function fixture(t, workflow) {
     return jobs;
   };
   t.after(async () => { for (const jobs of instances) await jobs.close(); });
-  return { open, configFile, filename: join(raw.artifactsDir, 'web-jobs.json') };
+  return { open, configFile, filename: join(raw.artifactsDir, 'web-jobs.sqlite'), legacy: join(raw.artifactsDir, 'web-jobs.json') };
 }
 
 test('Finished jobs, results and duplicate protection survive restart without persisting identity or proxy secrets', async t => {
@@ -86,10 +87,11 @@ test('Interrupted jobs restore idle, preserve activity and cannot resume a submi
   await jobs.start(input);
   await jobs.jobs.get(id).done;
   await jobs.close();
-  const saved = JSON.parse(await readFile(filename, 'utf8'));
-  Object.assign(saved.jobs[0], { state: 'running', finishedAt: null, result: null });
-  saved.jobs[0].attempts = [];
-  await writeFile(filename, JSON.stringify(saved));
+  const db = new DatabaseSync(filename);
+  const record = JSON.parse(db.prepare('SELECT record FROM jobs WHERE id=?').get(id).record);
+  Object.assign(record, { state: 'running', finishedAt: null, result: null, attempts: [] });
+  db.prepare('UPDATE jobs SET record=? WHERE id=?').run(JSON.stringify(record), id);
+  db.close();
   let calls = 0;
   const restored = await open(async () => { calls++; return { status: 'verified' }; });
   const detail = restored.get(id);
@@ -165,14 +167,15 @@ test('Provider responses remain distinct from task failures and keep their confi
 });
 
 test('Invalid history is not overwritten and only one writer owns a history file', async t => {
-  const { open, filename, configFile } = await fixture(t, async () => ({ status: 'verified' }));
+  const { open, filename, legacy, configFile } = await fixture(t, async () => ({ status: 'verified' }));
   const first = await open();
   const second = new WebJobs({ configFile });
   await assert.rejects(second.initialize(), { code: 'STORAGE_ERROR' });
   await first.close();
-  await writeFile(filename, '{invalid JSON');
+  await unlink(filename);
+  await writeFile(legacy, '{invalid JSON');
   await assert.rejects(open(), { code: 'STORAGE_ERROR' });
-  assert.equal(await readFile(filename, 'utf8'), '{invalid JSON');
+  assert.equal(await readFile(legacy, 'utf8'), '{invalid JSON');
 });
 
 test('Storage failure rejects admission before calling the external workflow', async t => {
@@ -207,4 +210,37 @@ test('Status-check endpoint needs only the automatic request token and exposes r
   assert.equal(detail.job.result.status, 'pending');
   assert.equal(calls[1].submit, false);
   assert.equal(calls[1].statusOnly, true);
+});
+
+test('Existing JSON is imported once and subsequent deletions survive restart', async t => {
+  const { open, legacy } = await fixture(t, async () => assert.fail('unexpected execution'));
+  await mkdir(join(legacy, '..'), { recursive: true });
+  const history = JSON.stringify({ version: 1, jobs: [{ id, state: 'completed', mode: 'manual',
+    events: [], attempts: [], sequence: 0, finishedAt: new Date().toISOString() }] });
+  await writeFile(legacy, history);
+  const jobs = await open();
+  assert.equal(jobs.get(id).job.state, 'completed');
+  jobs.remove(id);
+  await jobs.close();
+  assert.equal((await open()).list().jobs.length, 0);
+  assert.equal(await readFile(legacy, 'utf8'), history);
+});
+
+test('Waiting links survive restart in order and admission removes the matching link', async t => {
+  let calls = 0;
+  const { open } = await fixture(t, async () => { calls++; return { status: 'pending' }; });
+  const jobs = await open();
+  const second = input.url.replace(id, '1'.repeat(24));
+  assert.throws(() => jobs.addWaiting([input.url, 'invalid']), /line 2/);
+  assert.deepEqual(jobs.waiting(), []);
+  assert.deepEqual(jobs.addWaiting([input.url + '?private=discard', second, input.url]), [input.url, second]);
+  await jobs.close();
+  const restored = await open();
+  assert.deepEqual(restored.waiting(), [input.url, second]);
+  assert.equal(calls, 0);
+  await Promise.all([restored.start(input), restored.start(input)]);
+  await restored.jobs.get(id).done;
+  assert.equal(calls, 1);
+  assert.deepEqual(restored.addWaiting([input.url]), [second]);
+  assert.deepEqual(restored.removeWaiting('1'.repeat(24)), []);
 });

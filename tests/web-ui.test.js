@@ -17,7 +17,7 @@ const executablePath = installed && join(installed.path, binary);
 const useChromium = process.env.WORKBENCH_TEST_BROWSER === 'chromium';
 const browserAvailable = useChromium || (executablePath && existsSync(executablePath));
 const launchBrowser = () => useChromium
-  ? chromium.launch({ channel: 'chrome', headless: true })
+  ? chromium.launch({ channel: 'chrome', executablePath: process.env.WORKBENCH_TEST_CHROME_PATH, headless: true })
   : firefox.launch({ executablePath, headless: true });
 
 test('Fill saved data uses configured Vietnamese names and birth date without submitting or generating a random identity', {
@@ -458,4 +458,35 @@ test('Local UI theme, masked proxy and responsive layout work without verificati
   assert.equal(await page.locator('#cancel').isVisible(), false);
   assert.equal(app.jobs.jobs.size, 0);
   assert.deepEqual(errors, []);
+});
+
+test('Saved waiting links survive page reload and advance only after individual admission', {
+  skip: browserAvailable ? false : 'No installed browser for local UI fixture', timeout: 30000,
+}, async t => {
+  const { configFile } = await webConfig(t);
+  let calls = 0;
+  const app = createWebServer({ port: 0, configFile, workflow: async () => { calls++; return { status: 'pending' }; } });
+  const origin = await app.start();
+  t.after(() => app.close());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const first = 'https://my.sheerid.com/rest/v2/verification/' + 'a'.repeat(24);
+  const next = first.replace('a'.repeat(24), 'b'.repeat(24));
+  await page.goto(origin);
+  await page.getByText('Waiting links', { exact: true }).click();
+  await page.locator('#waiting-links').fill([first, next, first].join('\n'));
+  await page.getByRole('button', { name: 'Save waiting links' }).click();
+  await page.waitForFunction(url => document.querySelector('[name=url]').value === url, first);
+  await page.reload();
+  await page.getByText('Waiting links', { exact: true }).click();
+  await page.getByRole('button', { name: 'Load first link' }).click();
+  assert.equal(await page.locator('[name=url]').inputValue(), first);
+  assert.equal(calls, 0);
+  await page.locator('#fill-saved').click();
+  await page.locator('#start').click();
+  await page.waitForFunction(url => document.querySelector('[name=url]').value === url, next);
+  assert.equal(await page.locator('[name=firstName]').inputValue(), '');
+  assert.equal(calls, 1);
+  assert.deepEqual(app.jobs.waiting(), [next]);
 });

@@ -44,9 +44,9 @@ Only bind `0.0.0.0` with a valid configured HTTPS public origin and securely res
 - `npm run browser:install`: install the browser adapter.
 - `npm start`: run the command-line workflow.
 
-Job history is saved in `<artifactsDir>/web-jobs.json` and restored after restart. Interrupted tasks remain idle until explicitly checked. Protect the local config, upload files, logs and any proxy secrets.
+Job history is saved in `<artifactsDir>/web-jobs.sqlite` and restored after restart. The first startup validates and imports existing `web-jobs.json` once. Keep the old file as a pre-upgrade backup. Later writes go only to SQLite. Stop the service before copying its database for backup. Interrupted tasks remain idle until explicitly checked. Protect the local config, upload files, logs and any proxy secrets.
 
-Rebuild the frontend (`npm run build:web`) before restarting the systemd service after a source update. The production web server serves only the three compiled same-origin assets in `frontend/dist/`.
+Rebuild the backend and frontend (`npm run build:web`) before restarting the systemd service after a source update. The production web server serves only the three compiled same-origin assets in `frontend/dist/`.
 
 ## Preflight checklist
 

@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2024"], "module": "NodeNext", "moduleResolution": "NodeNext",
+    "experimentalDecorators": true, "strict": true, "skipLibCheck": true,
+    "rootDir": "src/web/nest", "outDir": "src/web/build", "noEmitOnError": true
+  },
+  "include": ["src/web/nest"]
+}

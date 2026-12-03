@@ -236,6 +236,13 @@ export function createWorkbenchController() {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     getSnapshot() { return snapshot; },
     connect, submit, taskAction, fillSaved,
+    async waitingLinks(links, removeId) {
+      if (!connected && !await connect()) throw new Error('Service disconnected');
+      if (removeId) return (await api('/api/waiting-links/' + encodeURIComponent(removeId), { method: 'DELETE' })).links;
+      if (links === undefined) return (await api('/api/waiting-links')).links;
+      return (await api('/api/waiting-links', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ links }) })).links;
+    },
     setField(name,value) { fields = { ...fields, [name]: value }; publish(); },
     resetForm() { fields = blankFields(); error(); },
     select(job) { selectJob(job); requestPoll(); },

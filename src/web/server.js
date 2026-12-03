@@ -1,18 +1,10 @@
-import { createServer } from 'node:http';
+import { createApplication } from './build/application.js';
 import { randomBytes } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { AutomationError, requireValue } from '../core/errors.js';
 import { WebJobs } from './jobs.js';
-import { applySecurityHeaders, json, sendError, sendStaticAsset } from './http-response.js';
 import { isMainModule } from '../../scripts/process.js';
-
-const assets = new Map([
-  ['/', ['index.html', 'text/html; charset=utf-8']],
-  ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
-  ['/style.css', ['style.css', 'text/css; charset=utf-8']],
-]);
 
 export function createWebServer({ port = 8787, host = '127.0.0.1', publicOrigin,
   configFile = resolve('config/sheerid.local.json'), workflow } = {}) {
@@ -26,13 +18,7 @@ export function createWebServer({ port = 8787, host = '127.0.0.1', publicOrigin,
   requireValue(host !== '0.0.0.0' || published, 'Public listening requires an HTTPS public origin');
   const token = randomBytes(32).toString('hex');
   const jobs = new WebJobs({ configFile, workflow });
-  let origin;
-  const server = createServer((request, response) => {
-    applySecurityHeaders(response);
-    handle(request, response).catch(error => sendError(response, error));
-  });
-  server.requestTimeout = 120000;
-
+  let app, server;
   function authorize(request, write = false) {
     const address = server.address();
     const hosts = [`127.0.0.1:${address.port}`, `localhost:${address.port}`];
@@ -52,104 +38,27 @@ export function createWebServer({ port = 8787, host = '127.0.0.1', publicOrigin,
     }
   }
 
-  async function handle(request, response) {
-    authorize(request);
-    const url = new URL(request.url, origin);
-    if (request.method === 'GET' && assets.has(url.pathname)) {
-      const [filename, type] = assets.get(url.pathname);
-      await sendStaticAsset(response, type, () => readFile(new URL(`../../frontend/dist/${filename}`, import.meta.url)));
-      return;
-    }
-    authorize(request, request.method !== 'GET');
-    if (request.method === 'GET' && url.pathname === '/api/session') {
-      json(response, 200, { token });
-      return;
-    }
-    if (request.method === 'GET' && url.pathname === '/api/form-defaults') {
-      const { data = {} } = await jobs.readConfig();
-      const profile = {};
-      for (const key of ['firstName', 'lastName']) {
-        requireValue(typeof data?.[key] === 'string' && data[key].trim().length > 0 && data[key].trim().length <= 150,
-          `Provide data.${key} in the configuration to fill saved details`);
-        profile[key] = data[key].trim();
-      }
-      const date = data?.birthDate;
-      const timestamp = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(`${date}T00:00:00Z`) : NaN;
-      requireValue(Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === date
-        && timestamp < Date.now() && Number(date.slice(0, 4)) >= 1900,
-      'Provide a valid data.birthDate in YYYY-MM-DD format to fill saved details');
-      json(response, 200, { ...profile, birthDate: date });
-      return;
-    }
-    if (request.method === 'GET' && url.pathname === '/api/jobs') {
-      json(response, 200, jobs.list());
-      return;
-    }
-    if (request.method === 'POST' && url.pathname === '/api/jobs') {
-      requireValue(request.headers['content-type']?.split(';')[0] === 'application/json', 'Task requests must use JSON');
-      let input;
-      try { input = JSON.parse((await readBody(request, 64 * 1024)).toString('utf8')); }
-      catch (error) {
-        if (error instanceof AutomationError) throw error;
-        throw new AutomationError('INVALID_CONFIG', 'Form payload is not valid JSON');
-      }
-      const job = await jobs.start(input);
-      json(response, 202, { job });
-      return;
-    }
-    const jobRoute = url.pathname.match(/^\/api\/jobs\/([a-f\d]{24})(\/(?:cancel|resume|check-status))?$/i);
-    if (jobRoute && request.method === 'DELETE' && !jobRoute[2]) {
-      json(response, 200, jobs.remove(jobRoute[1]));
-      return;
-    }
-    if (jobRoute && request.method === 'GET' && !jobRoute[2]) {
-      const after = Number(url.searchParams.get('after') ?? 0);
-      requireValue(Number.isSafeInteger(after) && after >= 0, 'Invalid event cursor');
-      json(response, 200, jobs.get(jobRoute[1], after));
-      return;
-    }
-    if (jobRoute?.[2] && request.method === 'POST') {
-      const action = jobRoute[2].toLowerCase();
-      const job = action === '/check-status' ? await jobs.checkStatus(jobRoute[1])
-        : action === '/resume' ? jobs.resume(jobRoute[1]) : jobs.cancel(jobRoute[1]);
-      json(response, action === '/check-status' ? 202 : 200, { job });
-      return;
-    }
-    json(response, 404, { error: { code: 'NOT_FOUND', message: 'Page or endpoint not found' } });
-  }
-
   return {
-    server, jobs,
+    get server() { return server; }, jobs,
     async start() {
-      await jobs.initialize();
-      await new Promise((resolveStarted, reject) => {
-        const fail = error => { server.off('listening', ready); reject(error); };
-        const ready = () => { server.off('error', fail); resolveStarted(); };
-        server.once('error', fail);
-        server.once('listening', ready);
-        server.listen(port, host);
-      });
-      origin = `http://127.0.0.1:${server.address().port}`;
-      return published?.origin ?? origin;
+      try {
+        await jobs.initialize();
+        app = await createApplication(jobs, token, authorize);
+        server = app.getHttpServer();
+        server.requestTimeout = 120000;
+        await app.listen(port, host);
+        return published?.origin ?? `http://127.0.0.1:${server.address().port}`;
+      } catch (error) {
+        await this.close();
+        throw error;
+      }
     },
     async close() {
       await jobs.close();
-      server.closeAllConnections();
-      if (server.listening) await new Promise(resolveClosed => server.close(resolveClosed));
+      server?.closeAllConnections();
+      if (app) { await app.close(); app = undefined; }
     },
   };
-}
-
-async function readBody(request, limit) {
-  if (Number(request.headers['content-length']) > limit) throw new AutomationError('BODY_TOO_LARGE', 'Request body exceeds the size limit');
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > limit) throw new AutomationError('BODY_TOO_LARGE', 'Request body exceeds the size limit');
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks, size);
 }
 
 if (isMainModule(import.meta.url)) {

@@ -12,9 +12,10 @@
     "submit": "node src/cli.js --submit",
     "browser:install": "node scripts/install-browser.js",
     "frontend:install": "npm --prefix frontend ci --no-audit --no-fund",
-    "build:web": "npm --prefix frontend run typecheck && npm --prefix frontend run build",
+    "build:web": "npm run build:backend && npm --prefix frontend run typecheck && npm --prefix frontend run build",
     "preweb": "npm run build:web",
-    "pretest": "npm run build:web"
+    "pretest": "npm run build:web",
+    "build:backend": "tsc -p tsconfig.backend.json"
   },
   "keywords": [],
   "repository": {
@@ -31,9 +32,19 @@
     "node": ">=22.15"
   },
   "dependencies": {
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/core": "^11.2.12",
+    "@nestjs/platform-express": "^11.2.12",
     "camoufox": "^0.5.9",
     "playwright-core": "^1.62.1",
     "proxy-chain": "^3.0.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
     "undici": "^7.30.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
   }
 }

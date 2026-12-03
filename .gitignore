@@ -67,3 +67,7 @@ secrets*.json
 *~
 /frontend/dist/
 /frontend/node_modules/
+/src/web/build/
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
