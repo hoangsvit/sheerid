@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/hoangsvit/sheerid/tree/main/docs
+    about: Read the setup, configuration, development and troubleshooting guides.
+  - name: Private security reporting
+    url: https://github.com/hoangsvit/sheerid/blob/main/SECURITY.md
+    about: Follow the security policy; do not disclose vulnerabilities or private information publicly.

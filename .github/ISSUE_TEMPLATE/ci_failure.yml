@@ -1,0 +1,39 @@
+name: CI / build failure
+description: Report a GitHub Actions, dependency installation or build failure.
+title: "[CI]: "
+body:
+  - type: input
+    id: run
+    attributes:
+      label: Workflow run URL
+      description: Link the relevant GitHub Actions run.
+    validations:
+      required: true
+  - type: dropdown
+    id: node
+    attributes:
+      label: Node.js matrix version
+      options:
+        - "22"
+        - "24"
+        - Both
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Failing step and redacted error
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Local reproduction or investigation
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I have removed secrets, private URLs and personal data.
+          required: true

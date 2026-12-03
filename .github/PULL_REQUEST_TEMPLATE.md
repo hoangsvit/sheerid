@@ -1,13 +1,24 @@
-## Problem and changed behavior
+## Summary
 
-<!-- Describe the trigger, original behavior and updated behavior. -->
+<!-- What changed and why? Link the relevant issue, if any. -->
 
-## Verification
+## Scope
 
-<!-- List tests run, whether browser tests actually executed, and any limitations. -->
+<!-- Note affected modules, API/configuration changes, compatibility and privacy implications. -->
 
-## Before submitting
+## Testing
+
+<!-- Include commands, actual results, skipped tests and limitations. Use only local fixtures. -->
+
+## UI evidence (if applicable)
+
+<!-- Sanitized screenshots or description. No personal or provider data. -->
+
+## Checklist
 
 - [ ] I read CONTRIBUTING.md and DISCLAIMER.md.
-- [ ] No real verification links, personal details, evidence, passwords, cookies or proxy credentials were included.
-- [ ] Configuration or usage changes are reflected in examples and documentation.
+- [ ] I added or updated tests for changed behavior, or explained why none are needed.
+- [ ] I updated relevant documentation and configuration examples.
+- [ ] Dependency changes include the corresponding lockfile.
+- [ ] No live verification links, personal information, documents, passwords, cookies or proxy credentials are included.
+- [ ] The change respects provider eligibility and manual verification requirements.

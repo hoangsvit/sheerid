@@ -20,4 +20,6 @@ Each queued task has a `verificationId`. Canceling a running task stops subseque
 
 ## Local development
 
-Run `npm test` to exercise mocked API and local fixtures. Use Camoufox locally for the browser-based test fixtures. Do not run integration tests against third-party verification services without explicit authorization.
+Use the [development and testing guide](DEVELOPMENT.md) for mocked API and local browser fixtures. Do not run integration tests against third-party verification services without explicit authorization.
+
+[Documentation index](README.md)
