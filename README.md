@@ -108,4 +108,6 @@ See [DISCLAIMER.md](DISCLAIMER.md), [SECURITY.md](SECURITY.md), and [CONTRIBUTIN
 
 ### Frontend architecture
 
-The React frontend lives in `frontend/`. It uses Vite, TypeScript, Tailwind CSS, Radix Slot, CVA and Lucide. Its locally built assets are served by the existing Node HTTP server. `npm run build:web` type-checks and builds the UI. The existing DOM controller remains an isolated compatibility adapter, mounted once; it does not change provider behavior. Gelatin UI's official registry is not yet integrated; the current reusable primitives are local, shadcn-style components. See issue #4.
+The React frontend is in `frontend/` and uses the official [Gelatin UI Free registry](https://gelatinui.com/components?tier=free), Base UI, Tailwind Variants, React, Vite and TypeScript. Registry source files are checked in with their dependency lockfile; the production build uses local assets only. `npm run frontend:install` installs reproducibly, and `npm run build:web` type-checks and builds the UI. The React state controller preserves the existing HTTP API, request token, queue and history contract. No Pro registry, key, or remote UI assets are required.
+
+To update a Free component, review the official registry instructions at https://gelatinui.com/docs/install and run `npx shadcn@latest add @gelatin-ui/button --yes --overwrite` from `frontend/`, review the diff and run tests before merging.

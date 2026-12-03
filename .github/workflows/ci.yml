@@ -21,8 +21,13 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
       - run: npm ci
       - run: npm run frontend:install
       # Browser tests are skipped without a locally installed Camoufox.
       # Run npm run browser:install and npm test locally for browser coverage.
       - run: npm test
+        env:
+          WORKBENCH_TEST_BROWSER: chromium
