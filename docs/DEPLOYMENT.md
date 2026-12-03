@@ -8,6 +8,8 @@ This local application runs with Node.js 22.15+ and the optional Camoufox browse
 git clone https://github.com/hoangsvit/sheerid.git
 cd sheerid
 npm ci
+npm run frontend:install
+npm run build:web
 npm run browser:install
 cp config/sheerid.example.json config/sheerid.local.json
 ```
@@ -43,3 +45,5 @@ Only bind `0.0.0.0` with a valid configured HTTPS public origin and securely res
 - `npm start`: run the command-line workflow.
 
 Job history is saved in `<artifactsDir>/web-jobs.json` and restored after restart. Interrupted tasks remain idle until explicitly checked. Protect the local config, upload files, logs and any proxy secrets.
+
+Rebuild the frontend (`npm run build:web`) before restarting the systemd service after a source update. The production web server serves only the three compiled same-origin assets in `frontend/dist/`.

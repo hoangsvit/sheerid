@@ -1,3 +1,6 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
 /* Workbench design system — local CSS, no remote assets or third-party runtime. */
 :root {
   color-scheme: light dark;
